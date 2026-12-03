@@ -1,0 +1,93 @@
+ایک ہی HTML فائل میں کوڈ یہ رہا: اس میں فارم بھی ہے اور ڈیٹا نیچے ٹیبل میں نظر آئے گا۔
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ڈیٹا ریکارڈ بک</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background: #f4f4f9; }
+        form { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        div { margin-bottom: 10px; }
+        label { display: inline-block; width: 100px; }
+        input { padding: 5px; width: 200px; }
+        button { padding: 8px 15px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background: #eee; }
+    </style>
+</head>
+<body>
+
+<h2>روزانہ ڈیوٹی ریکارڈ</h2>
+
+<form id="recordForm">
+    <div>
+        <label for="date">تاریخ:</label>
+        <input type="date" id="date" required>
+    </div>
+    <div>
+        <label for="hours">گھنٹے:</label>
+        <input type="number" id="hours" step="0.5" required>
+    </div>
+    <div>
+        <label for="orders">آرڈرز:</label>
+        <input type="number" id="orders" required>
+    </div>
+    <div>
+        <label for="shift">شفٹ:</label>
+        <input type="text" id="shift" placeholder="مثلاً صبح/شام" required>
+    </div>
+    <button type="submit">محفوظ کریں</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>تاریخ</th>
+            <th>گھنٹے</th>
+            <th>آرڈرز</th>
+            <th>شفٹ</th>
+        </tr>
+    </thead>
+    <tbody id="recordTableBody"></tbody>
+</table>
+
+<script>
+    const form = document.getElementById('recordForm');
+    const tableBody = document.getElementById('recordTableBody');
+
+    function loadRecords() {
+        const records = JSON.parse(localStorage.getItem('dutyRecords')) || [];
+        tableBody.innerHTML = '';
+        records.forEach(r => {
+            const row = `<tr>
+                <td>${r.date}</td>
+                <td>${r.hours}</td>
+                <td>${r.orders}</td>
+                <td>${r.shift}</td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newRecord = {
+            date: document.getElementById('date').value,
+            hours: document.getElementById('hours').value,
+            orders: document.getElementById('orders').value,
+            shift: document.getElementById('shift').value
+        };
+        const records = JSON.parse(localStorage.getItem('dutyRecords')) || [];
+        records.push(newRecord);
+        localStorage.setItem('dutyRecords', JSON.stringify(records));
+        form.reset();
+        loadRecords();
+    });
+
+    loadRecords();
+</script>
+
+</body>
+</html>
+
